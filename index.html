@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="扫雷">
+<meta name="theme-color" content="#FFF5F5">
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./icon.svg">
+<title>🐱 可爱扫雷</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+body{background:linear-gradient(135deg,#FFF5F5 0%,#F5E6FF 50%,#FFF0F5 100%);min-height:100vh;min-height:-webkit-fill-available;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;font-family:-apple-system,'SF Pro Rounded','Hiragino Maru Gothic ProN',system-ui,sans-serif;padding:env(safe-area-inset-top,12px) 12px env(safe-area-inset-bottom,12px);overflow-y:auto}
+.header{text-align:center;margin-bottom:8px;width:100%;max-width:420px}
+.title{font-size:28px;font-weight:800;letter-spacing:1px;background:linear-gradient(135deg,#FF9AB2,#C084FC);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:2px}
+.subtitle{font-size:13px;color:#C4A1D0;margin-bottom:6px}
+.diff-bar{display:flex;gap:8px;justify-content:center;margin-bottom:6px;flex-wrap:wrap}
+.diff-btn{border:none;padding:7px 16px;border-radius:20px;font-size:14px;font-weight:700;cursor:pointer;transition:all .2s;background:white;color:#B08BBB;box-shadow:0 2px 8px rgba(180,140,200,.15)}
+.diff-btn:active{transform:scale(.93)}
+.diff-btn.active{background:linear-gradient(135deg,#FFB5C5,#D8B4FE);color:white;box-shadow:0 4px 14px rgba(200,150,220,.35)}
+.diff-btn.easy{background:#E8F5E9;color:#66BB6A}.diff-btn.easy.active{background:linear-gradient(135deg,#A5D6A7,#66BB6A);color:white}
+.diff-btn.medium{background:#FFF8E1;color:#FFA726}.diff-btn.medium.active{background:linear-gradient(135deg,#FFE082,#FFA726);color:white}
+.diff-btn.hard{background:#FFEBEE;color:#EF5350}.diff-btn.hard.active{background:linear-gradient(135deg,#EF9A9A,#EF5350);color:white}
+.info-bar{display:flex;align-items:center;justify-content:space-between;width:100%;max-width:420px;padding:8px 16px;background:white;border-radius:16px;box-shadow:0 3px 12px rgba(180,140,200,.1);margin-bottom:8px;gap:6px}
+.info-item{display:flex;align-items:center;gap:4px;font-size:15px;font-weight:700;color:#B08BBB}
+.info-val{font-size:20px;font-weight:800;color:#9B7BB8;min-width:28px;text-align:center}
+.emoji-btn{width:42px;height:42px;border-radius:50%;border:none;background:linear-gradient(135deg,#FFE0E8,#F0E0FF);font-size:22px;cursor:pointer;transition:all .2s;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 10px rgba(200,160,220,.2)}
+.emoji-btn:active{transform:scale(.85) rotate(-15deg)}
+.game-wrap{width:100%;max-width:420px;display:flex;justify-content:center}
+.grid{display:inline-grid;gap:3px;padding:12px;background:white;border-radius:20px;box-shadow:0 6px 24px rgba(180,140,200,.13);touch-action:manipulation}
+.cell{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:800;cursor:pointer;transition:all .12s ease;background:linear-gradient(145deg,#F0E6F6,#E8D8F2);color:transparent;box-shadow:0 2px 4px rgba(160,120,180,.12),inset 0 1px 0 rgba(255,255,255,.6);position:relative}
+.cell:active{transform:scale(.88)}
+.cell.revealed{background:linear-gradient(145deg,#FFFAFF,#F5F0FA);box-shadow:inset 0 1px 3px rgba(160,120,180,.08);color:inherit}
+.cell.revealed.n1{color:#5C9CE6}.cell.revealed.n2{color:#66BB6A}.cell.revealed.n3{color:#EF5350}.cell.revealed.n4{color:#AB47BC}.cell.revealed.n5{color:#FF7043}.cell.revealed.n6{color:#26C6DA}.cell.revealed.n7{color:#EC407A}.cell.revealed.n8{color:#999}
+.cell.flagged{background:linear-gradient(145deg,#FFE0EC,#FFD0E0);animation:flagPop .3s ease}
+.cell.exploded{background:linear-gradient(145deg,#FFCDD2,#FF8A80);animation:shake .4s ease}
+.cell.mine-show{background:#FFF0F0}
+@keyframes flagPop{0%{transform:scale(1)}50%{transform:scale(1.2)}100%{transform:scale(1)}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-4px)}40%{transform:translateX(4px)}60%{transform:translateX(-3px)}80%{transform:translateX(3px)}}
+@keyframes revealPop{0%{transform:scale(.7);opacity:0}60%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}
+.cell.revealed{animation:revealPop .18s ease}
+.modal-overlay{position:fixed;inset:0;background:rgba(60,30,60,.45);display:flex;align-items:center;justify-content:center;z-index:100;animation:fadeIn .25s ease;padding:20px}
+.modal{background:white;border-radius:24px;padding:28px 24px;text-align:center;max-width:320px;width:100%;box-shadow:0 20px 60px rgba(120,80,150,.25);animation:modalIn .35s cubic-bezier(.34,1.56,.64,1)}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes modalIn{from{transform:scale(.8) translateY(30px);opacity:0}to{transform:scale(1) translateY(0);opacity:1}}
+.modal-emoji{font-size:64px;margin-bottom:8px;animation:bounceEmoji .6s ease infinite alternate}
+@keyframes bounceEmoji{from{transform:translateY(0)}to{transform:translateY(-10px)}}
+.modal-title{font-size:22px;font-weight:800;color:#9B7BB8;margin-bottom:4px}
+.modal-text{font-size:15px;color:#A08CB5;margin-bottom:6px;line-height:1.5}
+.modal-stats{font-size:13px;color:#C4A1D0;margin-bottom:16px}
+.modal-btn{border:none;padding:12px 36px;border-radius:25px;font-size:17px;font-weight:700;color:white;background:linear-gradient(135deg,#FFB5C5,#D8B4FE);cursor:pointer;transition:all .2s;box-shadow:0 4px 16px rgba(200,150,220,.3)}
+.modal-btn:active{transform:scale(.92);box-shadow:0 2px 8px rgba(200,150,220,.2)}
+.footer{text-align:center;font-size:11px;color:#D4BFE0;margin-top:10px;padding-bottom:8px}
+.hint-row{display:flex;gap:10px;justify-content:center;font-size:12px;color:#C4A1D0;margin-bottom:4px}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="title">🐱 可爱扫雷 💣</div>
+  <div class="subtitle">长按格子插旗 · 点击翻开</div>
+  <div class="diff-bar">
+    <button class="diff-btn easy active" data-diff="easy" onclick="setDifficulty('easy')">🟢 简单 8×8</button>
+    <button class="diff-btn medium" data-diff="medium" onclick="setDifficulty('medium')">🟡 中等 10×10</button>
+    <button class="diff-btn hard" data-diff="hard" onclick="setDifficulty('hard')">🔴 困难 12×12</button>
+  </div>
+</div>
+
+<div class="info-bar">
+  <div class="info-item">💣 <span class="info-val" id="mineCount">10</span></div>
+  <button class="emoji-btn" id="resetBtn" onclick="resetGame()">😊</button>
+  <div class="info-item">⏱ <span class="info-val" id="timer">0</span></div>
+</div>
+
+<div class="game-wrap">
+  <div class="grid" id="grid"></div>
+</div>
+
+<div class="footer">添加到主屏幕 📱 像 App 一样玩！</div>
+
+<div class="modal-overlay" id="modalOverlay" style="display:none">
+  <div class="modal">
+    <div class="modal-emoji" id="modalEmoji"></div>
+    <div class="modal-title" id="modalTitle"></div>
+    <div class="modal-text" id="modalText"></div>
+    <div class="modal-stats" id="modalStats"></div>
+    <button class="modal-btn" onclick="resetGame()">🔄 再来一局！</button>
+  </div>
+</div>
+
+<script>
+// ===== 游戏配置 =====
+const DIFFICULTIES = {
+  easy:   { rows: 8,  cols: 8,  mines: 10, label: '简单' },
+  medium: { rows: 10, cols: 10, mines: 20, label: '中等' },
+  hard:   { rows: 12, cols: 12, mines: 30, label: '困难' }
+};
+
+const WIN_MESSAGES = [
+  { emoji:'🐱', title:'喵~ 踩雷高手！', text:'猫咪都被你的操作惊呆了！\n一根毛都没掉，满分通关！' },
+  { emoji:'🐰', title:'胡萝卜都给你！', text:'小兔子蹦蹦跳跳地为你庆祝！\n完美通关，太厉害了！' },
+  { emoji:'🐻', title:'熊熊大抱抱！', text:'温暖的熊抱送给最棒的你！\n零失误通过，不可思议！' },
+  { emoji:'🐼', title:'熊猫君疯狂鼓掌！', text:'啪啪啪啪啪~\n连熊猫的黑眼圈都笑淡了！' },
+  { emoji:'🦊', title:'狐狸精都服了你！', text:'狡猾如我也找不到你的破绽~\n你是真正的扫雷之王！' },
+  { emoji:'🐨', title:'考拉都醒了！', text:'一直在树上睡觉的考拉\n都被你的精彩操作惊醒啦！' },
+  { emoji:'🐶', title:'主人太强了！', text:'汪汪汪汪！\n铲屎官天下第一！' },
+  { emoji:'🐸', title:'呱呱！天才青蛙！', text:'池塘里的青蛙们齐声喝彩！\n你就是天选之人！' }
+];
+
+const LOSE_MESSAGES = [
+  { emoji:'💥', title:'啊哦~ 炸了！', text:'小猫咪被炸得黑乎乎的…\n不过没关系，舔舔毛再来！' },
+  { emoji:'😿', title:'踩雷了…抱抱', text:'小猫咪哭着跑过来求安慰…\n摸摸头，不要灰心！' },
+  { emoji:'🐰💢', title:'差一点点！', text:'兔子气得耳朵都竖起来了！\n就差那么一丢丢，加油！' },
+  { emoji:'🐻‍❄️', title:'北极熊融化了~', text:'太可惜了，连北极熊\n都为你流下了眼泪…' },
+  { emoji:'🦊', title:'狐狸摇摇头', text:'狡猾的狐狸说：\n再来一次，你一定可以的！' },
+  { emoji:'🐼', title:'熊猫更黑了…', text:'黑眼圈又加深了三层！\n但是熊猫依然相信你！' },
+  { emoji:'🌸', title:'花瓣飘落了…', text:'美丽的花朵虽然碎了，\n但花种还在，重新绽放吧！' },
+  { emoji:'🎀', title:'蝴蝶结松开了', text:'粉色蝴蝶结被炸散了…\n捡起来重新系好，再来！' }
+];
+
+// ===== 游戏状态 =====
+let rows, cols, mineCount, board, gameStarted, gameOver, firstClickDone;
+let flagsPlaced, revealedCount, timerInterval, startTime, elapsedSec;
+let currentDifficulty = 'easy';
+let lastWinIndex = -1, lastLoseIndex = -1;
+
+// ===== DOM 引用 =====
+const gridEl = document.getElementById('grid');
+const resetBtn = document.getElementById('resetBtn');
+const timerEl = document.getElementById('timer');
+const mineCountEl = document.getElementById('mineCount');
+const modalOverlay = document.getElementById('modalOverlay');
+const modalEmoji = document.getElementById('modalEmoji');
+const modalTitle = document.getElementById('modalTitle');
+const modalText = document.getElementById('modalText');
+const modalStats = document.getElementById('modalStats');
+
+// ===== 难度切换 =====
+function setDifficulty(diff) {
+  if (gameStarted && !gameOver) {
+    if (!confirm('当前游戏还在进行中，确定要切换难度吗？')) return;
+  }
+  currentDifficulty = diff;
+  document.querySelectorAll('.diff-btn').forEach(b => b.classList.remove('active'));
+  document.querySelector(`[data-diff="${diff}"]`).classList.add('active');
+  resetGame();
+}
+
+// ===== 游戏初始化 =====
+function resetGame() {
+  const cfg = DIFFICULTIES[currentDifficulty];
+  rows = cfg.rows; cols = cfg.cols; mineCount = cfg.mines;
+  board = [];
+  gameStarted = false; gameOver = false; firstClickDone = false;
+  flagsPlaced = 0; revealedCount = 0; elapsedSec = 0;
+  clearInterval(timerInterval); timerInterval = null;
+  timerEl.textContent = '0';
+  mineCountEl.textContent = mineCount;
+  resetBtn.textContent = '😊';
+  modalOverlay.style.display = 'none';
+
+  // 初始化空白棋盘
+  for (let r = 0; r < rows; r++) {
+    board[r] = [];
+    for (let c = 0; c < cols; c++) {
+      board[r][c] = { mine: false, revealed: false, flagged: false, adjacent: 0 };
+    }
+  }
+  renderBoard();
+}
+
+// ===== 放置地雷（首次点击后，保证点击位置及周围安全）=====
+function placeMines(safeR, safeC) {
+  const safeSet = new Set();
+  for (let dr = -1; dr <= 1; dr++) {
+    for (let dc = -1; dc <= 1; dc++) {
+      const nr = safeR + dr, nc = safeC + dc;
+      if (nr >= 0 && nr < rows && nc >= 0 && nc < cols) safeSet.add(nr * cols + nc);
+    }
+  }
+
+  let placed = 0;
+  while (placed < mineCount) {
+    const r = Math.floor(Math.random() * rows);
+    const c = Math.floor(Math.random() * cols);
+    const key = r * cols + c;
+    if (!board[r][c].mine && !safeSet.has(key)) {
+      board[r][c].mine = true;
+      placed++;
+    }
+  }
+
+  // 计算相邻地雷数
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      if (board[r][c].mine) continue;
+      let count = 0;
+      forEachNeighbor(r, c, (nr, nc) => { if (board[nr][nc].mine) count++; });
+      board[r][c].adjacent = count;
+    }
+  }
+}
+
+function forEachNeighbor(r, c, fn) {
+  for (let dr = -1; dr <= 1; dr++) {
+    for (let dc = -1; dc <= 1; dc++) {
+      if (dr === 0 && dc === 0) continue;
+      const nr = r + dr, nc = c + dc;
+      if (nr >= 0 && nr < rows && nc >= 0 && nc < cols) fn(nr, nc);
+    }
+  }
+}
+
+// ===== 开始计时 =====
+function startTimer() {
+  if (timerInterval) return;
+  startTime = Date.now();
+  timerInterval = setInterval(() => {
+    elapsedSec = Math.floor((Date.now() - startTime) / 1000);
+    timerEl.textContent = Math.min(elapsedSec, 999);
+  }, 200);
+}
+
+// ===== 翻开格子 =====
+function revealCell(r, c) {
+  if (gameOver) return;
+  const cell = board[r][c];
+  if (cell.revealed || cell.flagged) return;
+
+  // 首次点击：放置地雷 + 启动计时
+  if (!firstClickDone) {
+    firstClickDone = true;
+    placeMines(r, c);
+    startTimer();
+  }
+
+  cell.revealed = true;
+  revealedCount++;
+
+  if (cell.mine) {
+    // 踩雷！游戏结束
+    cell.exploded = true;
+    endGame(false);
+    return;
+  }
+
+  // 如果是空格（0 相邻雷），自动展开
+  if (cell.adjacent === 0) {
+    forEachNeighbor(r, c, (nr, nc) => revealCell(nr, nc));
+  }
+
+  // 检查是否胜利
+  const totalCells = rows * cols;
+  if (revealedCount === totalCells - mineCount) {
+    endGame(true);
+  }
+}
+
+// ===== 插旗/取消旗子 =====
+function toggleFlag(r, c) {
+  if (gameOver) return;
+  const cell = board[r][c];
+  if (cell.revealed) return;
+
+  if (cell.flagged) {
+    cell.flagged = false;
+    flagsPlaced--;
+  } else {
+    cell.flagged = true;
+    flagsPlaced++;
+  }
+  mineCountEl.textContent = mineCount - flagsPlaced;
+  renderBoard();
+}
+
+// ===== 游戏结束 =====
+function endGame(won) {
+  gameOver = true;
+  clearInterval(timerInterval);
+
+  // 揭露所有地雷
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      if (board[r][c].mine && !board[r][c].flagged) {
+        board[r][c].revealed = true;
+      }
+    }
+  }
+
+  if (won) {
+    resetBtn.textContent = '😎';
+    // 自动给所有地雷插旗
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        if (board[r][c].mine) board[r][c].flagged = true;
+      }
+    }
+    flagsPlaced = mineCount;
+    mineCountEl.textContent = 0;
+    showEndModal(true);
+  } else {
+    resetBtn.textContent = '😵';
+    showEndModal(false);
+  }
+
+  renderBoard();
+}
+
+// ===== 随机结算画面（不与上次重复）=====
+function showEndModal(won) {
+  const pool = won ? WIN_MESSAGES : LOSE_MESSAGES;
+  let idx;
+  const lastIdx = won ? lastWinIndex : lastLoseIndex;
+  do {
+    idx = Math.floor(Math.random() * pool.length);
+  } while (idx === lastIdx && pool.length > 1);
+
+  if (won) lastWinIndex = idx; else lastLoseIndex = idx;
+
+  const msg = pool[idx];
+  modalEmoji.textContent = msg.emoji;
+  modalTitle.textContent = msg.title;
+  modalText.textContent = msg.text;
+  modalStats.textContent = won
+    ? `⏱ ${elapsedSec}秒 | 💣 ${mineCount}个雷 | 🎯 ${DIFFICULTIES[currentDifficulty].label}`
+    : `就差 ${(rows * cols - mineCount - revealedCount)} 步了！| ⏱ ${elapsedSec}秒 | 🎯 ${DIFFICULTIES[currentDifficulty].label}`;
+  modalOverlay.style.display = 'flex';
+}
+
+// ===== 渲染棋盘 =====
+function renderBoard() {
+  const cellSize = currentDifficulty === 'hard' ? '26px' : currentDifficulty === 'medium' ? '30px' : '35px';
+  gridEl.style.gridTemplateColumns = `repeat(${cols}, ${cellSize})`;
+  gridEl.style.gridTemplateRows = `repeat(${rows}, ${cellSize})`;
+
+  let html = '';
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      const cell = board[r][c];
+      let cls = 'cell';
+      let content = '';
+      let bg = '';
+
+      if (cell.revealed) {
+        cls += ' revealed';
+        if (cell.mine) {
+          content = '💣';
+          if (cell.exploded) cls += ' exploded'; else cls += ' mine-show';
+        } else if (cell.adjacent > 0) {
+          content = cell.adjacent;
+          cls += ' n' + cell.adjacent;
+        }
+      } else if (cell.flagged) {
+        cls += ' flagged';
+        content = '🚩';
+      }
+
+      html += `<div class="${cls}" data-r="${r}" data-c="${c}" style="${bg}">${content}</div>`;
+    }
+  }
+  gridEl.innerHTML = html;
+}
+
+// ===== 事件处理 =====
+let longPressTimer = null;
+let longPressTriggered = false;
+let touchStartPos = null;
+
+gridEl.addEventListener('pointerdown', function(e) {
+  const cellEl = e.target.closest('.cell');
+  if (!cellEl || gameOver) return;
+
+  const r = +cellEl.dataset.r, c = +cellEl.dataset.c;
+  if (board[r][c].revealed) return;
+
+  touchStartPos = { x: e.clientX, y: e.clientY };
+  longPressTriggered = false;
+
+  longPressTimer = setTimeout(() => {
+    longPressTriggered = true;
+    toggleFlag(r, c);
+    // 短震动反馈（如果设备支持）
+    if (navigator.vibrate) navigator.vibrate(15);
+    longPressTimer = null;
+  }, 500);
+});
+
+gridEl.addEventListener('pointermove', function(e) {
+  if (!longPressTimer || !touchStartPos) return;
+  const dx = e.clientX - touchStartPos.x;
+  const dy = e.clientY - touchStartPos.y;
+  if (Math.abs(dx) > 8 || Math.abs(dy) > 8) {
+    clearTimeout(longPressTimer);
+    longPressTimer = null;
+  }
+});
+
+gridEl.addEventListener('pointerup', function(e) {
+  if (longPressTimer) {
+    clearTimeout(longPressTimer);
+    longPressTimer = null;
+  }
+  if (longPressTriggered) {
+    longPressTriggered = false;
+    touchStartPos = null;
+    return;
+  }
+
+  const cellEl = e.target.closest('.cell');
+  if (!cellEl || gameOver) return;
+
+  const r = +cellEl.dataset.r, c = +cellEl.dataset.c;
+  const cell = board[r][c];
+  if (cell.flagged || cell.revealed) return;
+
+  revealCell(r, c);
+  renderBoard();
+
+  // 如果游戏结束，延迟显示弹窗
+  if (gameOver) {
+    setTimeout(() => renderBoard(), 300);
+  }
+
+  touchStartPos = null;
+});
+
+gridEl.addEventListener('pointerleave', function() {
+  if (longPressTimer) { clearTimeout(longPressTimer); longPressTimer = null; }
+  longPressTriggered = false;
+  touchStartPos = null;
+});
+
+// 右键插旗（桌面端）
+gridEl.addEventListener('contextmenu', function(e) {
+  e.preventDefault();
+  const cellEl = e.target.closest('.cell');
+  if (!cellEl || gameOver) return;
+  const r = +cellEl.dataset.r, c = +cellEl.dataset.c;
+  if (board[r][c].revealed) return;
+  toggleFlag(r, c);
+});
+
+// ===== 启动 =====
+resetGame();
+</script>
+</body>
+</html>

@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <radialGradient id="bombGrad" cx="40%" cy="35%">
+      <stop offset="0%" stop-color="#FFD0E0"/>
+      <stop offset="100%" stop-color="#F598B8"/>
+    </radialGradient>
+    <radialGradient id="shine" cx="50%" cy="50%">
+      <stop offset="0%" stop-color="rgba(255,255,255,0.6)"/>
+      <stop offset="100%" stop-color="rgba(255,255,255,0)"/>
+    </radialGradient>
+  </defs>
+
+  <!-- 背景圆 -->
+  <circle cx="256" cy="300" r="200" fill="#FFF5F5"/>
+
+  <!-- 猫耳朵 左 -->
+  <polygon points="110,160 80,40 180,120" fill="#F598B8" stroke="#E8789A" stroke-width="4"/>
+  <polygon points="118,145 100,70 165,120" fill="#FFD0E0"/>
+
+  <!-- 猫耳朵 右 -->
+  <polygon points="402,160 432,40 332,120" fill="#F598B8" stroke="#E8789A" stroke-width="4"/>
+  <polygon points="394,145 412,70 347,120" fill="#FFD0E0"/>
+
+  <!-- 炸弹主体 -->
+  <ellipse cx="256" cy="300" rx="130" ry="150" fill="url(#bombGrad)" stroke="#E8789A" stroke-width="6"/>
+
+  <!-- 高光 -->
+  <ellipse cx="220" cy="250" rx="50" ry="60" fill="url(#shine)"/>
+
+  <!-- 炸弹引线 -->
+  <path d="M256,155 Q256,110 230,90" fill="none" stroke="#888" stroke-width="8" stroke-linecap="round"/>
+  <circle cx="230" cy="90" r="16" fill="#FF6B6B"/>
+  <!-- 火花 -->
+  <line x1="215" y1="72" x2="210" y2="55" stroke="#FFD93D" stroke-width="5" stroke-linecap="round"/>
+  <line x1="230" y1="68" x2="230" y2="48" stroke="#FFD93D" stroke-width="5" stroke-linecap="round"/>
+  <line x1="245" y1="72" x2="250" y2="55" stroke="#FFD93D" stroke-width="5" stroke-linecap="round"/>
+
+  <!-- 蝴蝶结 中 -->
+  <ellipse cx="200" cy="195" rx="40" ry="25" fill="#FFF" transform="rotate(-20,200,195)"/>
+  <ellipse cx="312" cy="195" rx="40" ry="25" fill="#FFF" transform="rotate(20,312,195)"/>
+  <circle cx="256" cy="200" r="18" fill="#FFE0E8" stroke="#E8789A" stroke-width="3"/>
+
+  <!-- 眼睛 -->
+  <ellipse cx="210" cy="290" rx="18" ry="20" fill="#333"/>
+  <ellipse cx="302" cy="290" rx="18" ry="20" fill="#333"/>
+  <!-- 眼睛高光 -->
+  <circle cx="216" cy="284" r="7" fill="white"/>
+  <circle cx="308" cy="284" r="7" fill="white"/>
+
+  <!-- 腮红 -->
+  <ellipse cx="175" cy="325" rx="22" ry="14" fill="#FFC0CB" opacity="0.6"/>
+  <ellipse cx="337" cy="325" rx="22" ry="14" fill="#FFC0CB" opacity="0.6"/>
+
+  <!-- 微笑嘴 -->
+  <path d="M230,330 Q256,355 282,330" fill="none" stroke="#E8789A" stroke-width="5" stroke-linecap="round"/>
+
+  <!-- 小猫胡须 左 -->
+  <line x1="140" y1="280" x2="185" y2="290" stroke="#E8789A" stroke-width="3" stroke-linecap="round"/>
+  <line x1="135" y1="300" x2="183" y2="302" stroke="#E8789A" stroke-width="3" stroke-linecap="round"/>
+  <line x1="140" y1="320" x2="185" y2="314" stroke="#E8789A" stroke-width="3" stroke-linecap="round"/>
+
+  <!-- 小猫胡须 右 -->
+  <line x1="372" y1="280" x2="327" y2="290" stroke="#E8789A" stroke-width="3" stroke-linecap="round"/>
+  <line x1="377" y1="300" x2="329" y2="302" stroke="#E8789A" stroke-width="3" stroke-linecap="round"/>
+  <line x1="372" y1="320" x2="327" y2="314" stroke="#E8789A" stroke-width="3" stroke-linecap="round"/>
+</svg>
